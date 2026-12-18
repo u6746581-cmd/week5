@@ -1,0 +1,6 @@
+{
+  "name": "Riverside Clinic Status Board",
+  "description": "Live clinical status board, JSON message inspector, schema validator, and XML comparison tool powered by patients.json.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

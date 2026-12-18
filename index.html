@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riverside Clinic Board</title>
+    <meta
+      name="description"
+      content="Single-page patient status board loading live JSON records for Riverside Clinic."
+    />
+    <meta property="og:title" content="Riverside Clinic Board" />
+    <meta
+      property="og:description"
+      content="Single-page patient status board loading live JSON records for Riverside Clinic."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand">Riverside Clinic Board</a>
+        <nav class="header-nav" aria-label="Page sections">
+          <a href="#patients-heading" class="nav-link">Patients</a>
+          <a href="#filters-heading" class="nav-link">Filter</a>
+          <a
+            href="https://github.com/u6746581-cmd/collab-informatics-week-4"
+            class="nav-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repository
+          </a>
+          <a
+            href="https://raw.githubusercontent.com/u6746581-cmd/collab-informatics-week-4/main/patients.json"
+            class="nav-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Raw JSON
+          </a>
+        </nav>
+        <button type="button" id="refresh-btn" class="primary-btn">Refresh</button>
+      </div>
+    </header>
+
+    <main id="top" class="container page-main">
+      <section class="page-intro" aria-labelledby="board-title">
+        <p class="eyebrow">
+          <span id="clinic-name">Riverside</span>
+          <span aria-hidden="true">·</span>
+          <span class="mono-inline">patients.json</span>
+          <span aria-hidden="true">·</span>
+          <span>Fictional records only</span>
+        </p>
+        <h1 id="board-title" class="page-title">Riverside Clinic Board</h1>
+        <p class="page-subtitle">
+          Current ward records loaded live from GitHub. No data is edited or saved by this page.
+        </p>
+      </section>
+
+      <section class="summary-strip" aria-label="Patient counts">
+        <div class="summary-cell">
+          <span class="summary-label">Total patients</span>
+          <strong id="summary-total" class="summary-value">—</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">Critical</span>
+          <strong id="summary-critical" class="summary-value summary-critical">—</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">Stable</span>
+          <strong id="summary-stable" class="summary-value summary-stable">—</strong>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-labelledby="filters-heading">
+        <h2 id="filters-heading" class="sr-only">Filter patients</h2>
+        <div class="filter-group" role="group" aria-label="Filter by patient status">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+            All
+          </button>
+          <button type="button" class="filter-btn" data-filter="critical" aria-pressed="false">
+            Critical
+          </button>
+          <button type="button" class="filter-btn" data-filter="stable" aria-pressed="false">
+            Stable
+          </button>
+        </div>
+        <p id="patient-count" class="patient-count" aria-live="polite"></p>
+      </section>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <div class="error-copy">
+          <svg
+            class="icon"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" />
+            <line x1="10" y1="6" x2="10" y2="10.5" />
+            <circle cx="10" cy="13.75" r="0.6" fill="currentColor" stroke="none" />
+          </svg>
+          <p id="error-message" class="error-text"></p>
+        </div>
+        <button type="button" id="retry-btn" class="retry-btn">Try again</button>
+      </div>
+
+      <section id="loading-state" class="loading-state" role="status" aria-live="polite">
+        <p class="loading-label">Loading...</p>
+        <div class="skeleton-grid" aria-hidden="true">
+          <div class="skeleton-card">
+            <div class="skeleton-line skeleton-title"></div>
+            <div class="skeleton-line skeleton-meta"></div>
+            <div class="skeleton-divider"></div>
+            <div class="skeleton-line skeleton-body"></div>
+            <div class="skeleton-line skeleton-body-short"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line skeleton-title"></div>
+            <div class="skeleton-line skeleton-meta"></div>
+            <div class="skeleton-divider"></div>
+            <div class="skeleton-line skeleton-body"></div>
+            <div class="skeleton-line skeleton-body-short"></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="patients-heading">
+        <h2 id="patients-heading" class="sr-only">Patient records</h2>
+        <div id="patient-list" class="patient-grid"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <p id="empty-message" class="empty-title">No patients to display.</p>
+          <button type="button" id="reset-filter-btn" class="secondary-btn">
+            Show all patients
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Fictional patient records only · Read-only view, no data is saved</p>
+        <p class="mono-inline footer-source">u6746581-cmd/collab-informatics-week-4</p>
+      </div>
+    </footer>
+
+    <template id="patient-card-template">
+      <article class="patient-card">
+        <div class="card-header">
+          <div class="card-heading-group">
+            <h3 class="patient-name"></h3>
+            <p class="patient-meta"></p>
+          </div>
+          <span class="patient-status">
+            <svg
+              class="status-icon status-icon-critical"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+              hidden
+            >
+              <path d="M10 3L18 16.5H2L10 3Z" stroke-linejoin="round" />
+              <line x1="10" y1="8.2" x2="10" y2="12" />
+              <circle cx="10" cy="14.2" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
+            <svg
+              class="status-icon status-icon-stable"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+              hidden
+            >
+              <circle cx="10" cy="10" r="7.75" />
+              <path d="M6.8 10.2L9 12.4L13.5 7.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="status-text"></span>
+          </span>
+        </div>
+
+        <dl class="patient-details">
+          <div class="detail-item detail-wide">
+            <dt class="detail-label">Condition</dt>
+            <dd class="detail-value detail-strong patient-condition"></dd>
+          </div>
+          <div class="detail-item">
+            <dt class="detail-label">Ward</dt>
+            <dd class="detail-value patient-ward"></dd>
+          </div>
+          <div class="detail-item">
+            <dt class="detail-label">Preferred language</dt>
+            <dd class="detail-value patient-language"></dd>
+          </div>
+          <div class="detail-item detail-wide">
+            <dt class="detail-label">Allergies</dt>
+            <dd class="detail-value patient-allergies"></dd>
+          </div>
+        </dl>
+
+        <div class="observations-section">
+          <h4 class="detail-label">Observations</h4>
+          <ul class="observation-list"></ul>
+        </div>
+      </article>
+    </template>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
